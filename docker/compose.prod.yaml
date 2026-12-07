@@ -79,7 +79,7 @@ services:
 
   db:
     container_name: db
-    image: postgres:16.14-alpine@sha256:57c72fd2a128e416c7fcc499958864df5301e940bca0a56f58fddf30ffc07777
+    image: postgres:16.16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
     restart: always
     volumes:
       - postgres_data:/var/lib/postgresql/data/
@@ -122,7 +122,7 @@ services:
 
   dd-agent:
     container_name: dd-agent
-    image: datadog/agent:7.85.0@sha256:2c296582b259c8e5f924fceb613b7da56892b4f7de6b415dc1c6028970a7840a
+    image: datadog/agent:7.86.0@sha256:4bd7056e94b38648710768afd3bedf76f1d5f473c3dc47ecebe32bf02558c410
     restart: always
     environment:
       DD_API_KEY: __DATADOG_API_KEY__
