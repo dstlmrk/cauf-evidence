@@ -79,7 +79,7 @@ services:
 
   db:
     container_name: db
-    image: postgres:16.14-alpine@sha256:57c72fd2a128e416c7fcc499958864df5301e940bca0a56f58fddf30ffc07777
+    image: postgres:16.15-alpine@sha256:aa6cb33cf4c19c765cefcf48d96176258800870a9a1e930ad126200f9d825139
     restart: always
     volumes:
       - postgres_data:/var/lib/postgresql/data/
@@ -90,7 +90,7 @@ services:
 
   nginx-proxy:
     container_name: nginx-proxy
-    image: nginxproxy/nginx-proxy:1.11.6-alpine@sha256:99376e95c8754547213d411222a2c4dca046d974e753ae2a1c9aef09b2c03364
+    image: nginxproxy/nginx-proxy:1.11.8-alpine@sha256:d2223998c0d7556a7f1a7cddfca5acd181635e0aae4ea574540785cc304f81c9
     restart: always
     ports:
       - "80:80"
@@ -106,7 +106,7 @@ services:
 
   acme-companion:
     container_name: acme-companion
-    image: nginxproxy/acme-companion:2.8.2@sha256:e3c5fb08bf623ae93dbc945d78fe50040c1fa107ddf59f7ee04ba6a61f34cbc1
+    image: nginxproxy/acme-companion:2.8.3@sha256:175bf2fd624e729cb6d6380f980a5f6929c187ff401a8c2c3e654fbc49923cc7
     environment:
       DEFAULT_EMAIL: __LETSENCRYPT_EMAIL__
       ACME_CA_URI: https://acme-v02.api.letsencrypt.org/directory
@@ -122,7 +122,7 @@ services:
 
   dd-agent:
     container_name: dd-agent
-    image: datadog/agent:7.85.0@sha256:2c296582b259c8e5f924fceb613b7da56892b4f7de6b415dc1c6028970a7840a
+    image: datadog/agent:7.86.0@sha256:4bd7056e94b38648710768afd3bedf76f1d5f473c3dc47ecebe32bf02558c410
     restart: always
     environment:
       DD_API_KEY: __DATADOG_API_KEY__
