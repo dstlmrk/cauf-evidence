@@ -4,6 +4,7 @@ from typing import Any
 from clubs.models import Club
 from core.admin import AuditlogMixin
 from django.contrib import admin, messages
+from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
 from django.db.models import QuerySet, Subquery
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
@@ -210,7 +211,7 @@ class CompetitionApplicationAdmin(AuditlogMixin, admin.ModelAdmin):
         ]
         return custom_urls + urls
 
-    @admin.display(description="Add teams to a tournament")
+    @admin.action(description="Add teams to a tournament", permissions=["change"])
     def add_teams_to_tournament(self, request: HttpRequest, queryset: QuerySet) -> HttpResponse:
         if queryset.exclude(state=ApplicationStateEnum.ACCEPTED).exists():
             self.message_user(
@@ -228,6 +229,8 @@ class CompetitionApplicationAdmin(AuditlogMixin, admin.ModelAdmin):
         return HttpResponseRedirect(f"add-teams-to-tournament/?ids={applications}")
 
     def add_teams_to_tournament_view(self, request: HttpRequest) -> HttpResponse:
+        if not self.has_change_permission(request):
+            raise PermissionDenied
         application_ids = request.GET.get("ids", "").split(",")
 
         related_tournaments = Tournament.objects.filter(
@@ -293,12 +296,12 @@ class CompetitionApplicationAdmin(AuditlogMixin, admin.ModelAdmin):
         return obj.competition.get_environment_display()
 
     @transaction.atomic
-    @admin.display(description="Approve selected applications")
+    @admin.action(description="Approve selected applications", permissions=["change"])
     def approve(self, request: HttpRequest, queryset: QuerySet) -> None:
         queryset.update(state=ApplicationStateEnum.ACCEPTED)
         self.message_user(request, "Applications approved")
 
-    @admin.display(description="Decline selected applications")
+    @admin.action(description="Decline selected applications", permissions=["change"])
     def decline(self, request: HttpRequest, queryset: QuerySet) -> None:
         queryset.update(state=ApplicationStateEnum.DECLINED)
         self.message_user(request, "Applications declined")

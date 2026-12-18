@@ -112,14 +112,14 @@ class ClubLogoAdmin(admin.ModelAdmin):
             obj.large_data_uri,
         )
 
-    @admin.display(description="Approve selected logos")
+    @admin.action(description="Approve selected logos", permissions=["change"])
     def approve_logos(self, request: HttpRequest, queryset: QuerySet) -> None:
         approved_by = getattr(request.user, "agent", None)
         for logo in queryset.filter(is_approved=False):
             approve_club_logo(logo, approved_by=approved_by)
         self.message_user(request, "The selected logos were approved.", messages.SUCCESS)
 
-    @admin.display(description="Reject selected logos")
+    @admin.action(description="Reject selected logos", permissions=["change"])
     def reject_logos(self, request: HttpRequest, queryset: QuerySet) -> None:
         for logo in queryset:
             reject_club_logo(logo)
