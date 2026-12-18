@@ -269,7 +269,10 @@ class TransferAdmin(AuditlogMixin, ReadOnlyModelAdmin):
     def transfer(self, obj: Transfer) -> str:
         return f"{obj.source_club} → {obj.target_club}"
 
-    @admin.action(description="Approve selected transfers")
+    def has_approve_permission(self, request: HttpRequest) -> bool:
+        return request.user.has_perm("members.change_transfer")
+
+    @admin.action(description="Approve selected transfers", permissions=["approve"])
     def approve_transfers(self, request: HttpRequest, queryset: QuerySet) -> None:
         approved_count = 0
         for transfer in queryset.filter(state=TransferStateEnum.REQUESTED):
