@@ -16,11 +16,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: renovatebot/github-action@1c0cf989c02653fba0efe7ca5772338860ca71dc # v46.3.12
+      - uses: renovatebot/github-action@0f8f1d776438c9c3eac685549bef128e74fc332d # v48.0.2
         with:
           token: ${{ secrets.RENOVATE_TOKEN }}
-          renovate-image: renovate/renovate@sha256:4c5e60f6247af3217c51bd7ebc780ba4224dbc4d8c3b44833fa78d1e91211f19
-          renovate-version: 44.201.1
+          renovate-image: renovate/renovate@sha256:0b47d9ba842fca93cef9e66abec3dec0c4b40dbf0743584563064fe2d15af7f0
+          renovate-version: 45.18.2
         env:
           RENOVATE_REPOSITORIES: ${{ github.repository }}
           RENOVATE_ONBOARDING: "false"
