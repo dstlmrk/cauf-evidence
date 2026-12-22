@@ -40,6 +40,7 @@ urlpatterns: list[URLResolver | URLPattern] = [
     path("members/", include("members.urls")),
     path("tournaments/", include("tournaments.urls")),
     path("users/", include("users.urls")),
+    path("voting/", include("voting.urls")),
 ]
 
 # Register debug toolbar URLs only in local development, matching settings.py.

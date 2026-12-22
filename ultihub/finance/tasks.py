@@ -17,6 +17,7 @@ from django.utils import timezone
 from django.utils.html import format_html, format_html_join
 from huey import crontab
 from huey.contrib.djhuey import db_periodic_task, db_task
+from voting.services import save_club_votes
 
 from finance.clients.fakturoid import InvoiceDetails, NotFoundError, fakturoid_client
 from finance.models import Invoice, InvoiceStateEnum, InvoiceTypeEnum
@@ -206,6 +207,11 @@ def calculate_season_fees_and_generate_invoices(
     club_totals: dict[int, Decimal] = defaultdict(lambda: Decimal("0"))
     for member, fee in all_fees.items():
         club_totals[member.club_id] += fee.amount
+
+    if not dry_run:
+        save_club_votes(
+            season, (member.club_id for member, fee in all_fees.items() if fee.is_billable)
+        )
 
     for club in Club.objects.filter(fakturoid_subject_id__isnull=False).iterator():
         club_info = f"{club.name} ({club.id})"

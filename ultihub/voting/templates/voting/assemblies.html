@@ -1,0 +1,46 @@
+{% extends "core/base.html" %}
+
+{% block page_title %}Voting | Evidence ČAUF{% endblock %}
+
+{% block title %}
+    <h1 class="fw-bold mb-1"><i class="bi bi-check2-square text-primary me-2"></i>Voting</h1>
+    <p class="text-muted mb-0">General assemblies and how the clubs voted.</p>
+{% endblock %}
+
+{% block content %}
+    {% if assemblies %}
+        <div class="card shadow-sm overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-roomy table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Assembly</th>
+                            <th scope="col">Date</th>
+                            <th scope="col">Votings</th>
+                            <th scope="col">State</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for assembly in assemblies %}
+                            <tr>
+                                <td class="fw-semibold">
+                                    <a
+                                        class="text-decoration-none"
+                                        href="{% url 'voting:assembly_detail' assembly.pk %}"
+                                        >{{ assembly.name }}</a
+                                    >
+                                </td>
+                                <td class="text-nowrap">{{ assembly.starts_at|date:"d/m/Y H:i" }}</td>
+                                <td>{{ assembly.votings.all|length }}</td>
+                                <td>{% include "voting/partials/state_badge.html" with state=assembly.state only %}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% include "core/partials/pagination.html" %}
+    {% else %}
+        {% include "core/partials/empty_state.html" with icon="bi-check2-square" message="No assemblies yet." %}
+    {% endif %}
+{% endblock %}

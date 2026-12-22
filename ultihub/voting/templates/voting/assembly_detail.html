@@ -1,0 +1,27 @@
+{% extends "core/base.html" %}
+
+{% block page_title %}{{ assembly.name }} | Evidence ČAUF{% endblock %}
+
+{% block title %}
+    <h1 class="fw-bold mb-1"><i class="bi bi-check2-square text-primary me-2"></i>{{ assembly.name }}</h1>
+    <p class="text-muted mb-0">
+        <a href="{% url 'voting:assemblies' %}">Voting</a> · {{ assembly.starts_at|date:"d/m/Y H:i" }} · club votes from
+        season {{ assembly.season }}
+    </p>
+{% endblock %}
+
+{% block content %}
+    {% if assembly.description %}<div class="mb-3">{{ assembly.description|linebreaks }}</div>{% endif %}
+    {# The handlers keep the horizontal position of the wide table when the content is refreshed #}
+    <div
+        id="assembly-content"
+        {% if not assembly.is_closed %}
+            hx-get="{% url 'voting:assembly_content' assembly.pk %}" hx-trigger="every 5s" hx-include="#assembly-content
+            [name=version]"
+        {% endif %}
+        hx-on::before-swap="this.dataset.left = this.querySelector('#club-ballots')?.scrollLeft ?? 0"
+        hx-on::after-swap="this.querySelector('#club-ballots')?.scrollTo(this.dataset.left, 0)"
+    >
+        {% include "voting/partials/assembly_versioned_content.html" %}
+    </div>
+{% endblock %}

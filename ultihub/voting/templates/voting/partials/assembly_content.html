@@ -1,0 +1,140 @@
+<div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+    {% include "voting/partials/state_badge.html" with state=assembly.state only %}
+    <span>Present votes: <strong>{{ overview.present }} / {{ overview.total }}</strong></span>
+    {% if overview.has_quorum %}
+        <span class="badge badge-soft-success">Quorum reached</span>
+    {% else %}
+        <span class="badge badge-soft-warning">No quorum (a third of all votes is needed)</span>
+    {% endif %}
+    {% if my_club %}
+        <span class="ms-md-auto">
+            {% if my_club.attendance %}
+                <i class="bi bi-check-circle-fill text-success"></i> {{ my_club.club.name }} is present
+                ({{ my_club.votes }} vote{{ my_club.votes|pluralize }})
+            {% elif assembly.is_open %}
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    hx-post="{% url 'voting:confirm_attendance' assembly.pk %}"
+                    hx-target="#assembly-content"
+                >
+                    <i class="bi bi-hand-index-thumb me-1"></i>Confirm attendance of {{ my_club.club.name }}
+                    ({{ my_club.votes }} vote{{ my_club.votes|pluralize }})
+                </button>
+            {% endif %}
+        </span>
+    {% elif is_agent and not assembly.is_closed %}
+        <span class="ms-md-auto text-muted">Your club has no votes in this assembly.</span>
+    {% endif %}
+</div>
+
+{% if overview.votings %}
+    <div class="card shadow-sm overflow-hidden mb-4">
+        <div class="table-responsive">
+            <table class="table table-roomy align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Voting</th>
+                        <th scope="col" class="text-end">For</th>
+                        <th scope="col" class="text-end">Against</th>
+                        <th scope="col" class="text-end">Abstained</th>
+                        <th scope="col" class="text-end">Present</th>
+                        <th scope="col">Result</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in overview.votings %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">{{ item.voting.title }}</div>
+                                {% if item.voting.description %}
+                                    <div class="small text-muted">{{ item.voting.description|linebreaksbr }}</div>
+                                {% endif %}
+                                <div class="small text-muted">{{ item.voting.get_majority_display }}</div>
+                                {% if item.voting.is_open and my_club.attendance %}
+                                    <div class="btn-group mt-2" role="group" aria-label="{{ item.voting.title }}">
+                                        {% for value, label in choices.choices %}
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm {% if item.my_ballot.choice == value %}active{% endif %} {% if value == choices.FOR %}btn-outline-success{% elif value == choices.AGAINST %}btn-outline-danger{% else %}btn-outline-secondary{% endif %}"
+                                                hx-post="{% url 'voting:cast_ballot' item.voting.pk %}"
+                                                hx-vals='{"choice": {{ value }}}'
+                                                hx-target="#assembly-content"
+                                                aria-pressed="{% if item.my_ballot.choice == value %}true{% else %}false{% endif %}"
+                                            >
+                                                {% if value == choices.ABSTAINED %}Abstain{% else %}{{ label }}{% endif %}
+                                            </button>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </td>
+                            {% if item.voting.is_prepared %}
+                                <td colspan="4"></td>
+                            {% else %}
+                                <td class="text-end">{{ item.tally.votes_for }}</td>
+                                <td class="text-end">{{ item.tally.votes_against }}</td>
+                                <td class="text-end">{{ item.tally.votes_abstained }}</td>
+                                <td class="text-end">{{ item.tally.present }}</td>
+                            {% endif %}
+                            <td>
+                                {% if not item.voting.is_closed %}
+                                    {% include "voting/partials/state_badge.html" with state=item.voting.state only %}
+                                {% elif not item.tally.has_quorum %}
+                                    <span class="badge badge-soft-warning">No quorum</span>
+                                {% elif item.tally.is_accepted %}
+                                    <span class="badge badge-soft-success">Accepted</span>
+                                {% else %}
+                                    <span class="badge badge-soft-danger">Rejected</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endif %}
+
+<div class="card shadow-sm overflow-hidden">
+    <div id="club-ballots" class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Club</th>
+                    <th scope="col" class="text-end">Votes</th>
+                    <th scope="col">Present</th>
+                    {% for item in overview.votings %}<th scope="col">{{ item.voting.title }}</th>{% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in overview.clubs %}
+                    <tr {% if row.club.pk == my_club.club.pk %}class="table-active"{% endif %}>
+                        <th scope="row" class="text-nowrap">{{ row.club.name }}</th>
+                        <td class="text-end">{{ row.votes }}</td>
+                        <td>
+                            {% if row.attendance %}
+                                <span class="badge badge-soft-success">Yes</span>
+                                {% include "voting/partials/person_and_time.html" with agent=row.attendance.confirmed_by time=row.attendance.confirmed_at only %}
+                            {% else %}
+                                <span class="text-muted">–</span>
+                            {% endif %}
+                        </td>
+                        {% for ballot in row.ballots %}
+                            <td>
+                                {% if ballot %}
+                                    <span
+                                        class="badge {% if ballot.choice == choices.FOR %}badge-soft-success{% elif ballot.choice == choices.AGAINST %}badge-soft-danger{% else %}badge-soft-secondary{% endif %}"
+                                        >{{ ballot.get_choice_display }}</span
+                                    >
+                                    {% include "voting/partials/person_and_time.html" with agent=ballot.voted_by time=ballot.voted_at only %}
+                                {% else %}
+                                    <span class="text-muted">–</span>
+                                {% endif %}
+                            </td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
