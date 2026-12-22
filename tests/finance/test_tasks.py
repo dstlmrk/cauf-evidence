@@ -12,6 +12,7 @@ from finance.tasks import (
     check_fakturoid_invoices,
     resend_invoices_to_fakturoid,
 )
+from voting.models import ClubVotes
 
 from tests.factories import (
     AgentAtClubFactory,
@@ -167,6 +168,13 @@ def test_calculate_season_fees_and_generate_invoices_happy_path(
 
     # Verify notifications were sent to all 3 clubs
     assert mock_notify_club.call_count == 3
+
+    # Verify club votes were stored
+    assert dict(ClubVotes.objects.values_list("club_id", "member_count")) == {
+        club1.pk: 1,
+        club2.pk: 1,
+        club3.pk: 2,
+    }
 
 
 @patch("finance.services.fakturoid_client.create_invoice")
@@ -552,6 +560,7 @@ def test_calculate_season_fees_dry_run_does_not_create_invoices_or_notifications
 
     # Run dry-run
     calculate_season_fees_and_generate_invoices(season=season, dry_run=True, dry_run_user=user)
+    assert not ClubVotes.objects.exists()
 
     # Verify NO invoices were created
     assert Invoice.objects.count() == 0

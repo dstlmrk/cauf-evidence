@@ -6,6 +6,7 @@
     {% url 'competitions:competitions' as competitions_url %}
     {% url 'tournaments:tournaments' as tournaments_url %}
     {% url 'international_tournaments:international_tournaments' as international_tournaments_url %}
+    {% url 'voting:assemblies' as voting_url %}
     {% url 'faq' as faq_url %}
     <button
         class="navbar-toggler"
@@ -72,15 +73,21 @@
             {% endif %}
             <li class="nav-item dropdown">
                 <a
-                    class="nav-link dropdown-toggle {% if "/tournaments/" in request.path or "/international-tournaments/" in request.path %}active{% endif %}"
+                    class="nav-link dropdown-toggle {% if "/competitions/" in request.path or "/tournaments/" in request.path or "/international-tournaments/" in request.path %}active{% endif %}"
                     href="#"
                     role="button"
                     data-bs-toggle="dropdown"
                     aria-expanded="false"
                 >
-                    <i class="bi bi-fire"></i> Tournaments
+                    <i class="bi bi-trophy-fill"></i> Competitions
                 </a>
                 <ul class="dropdown-menu">
+                    <li>
+                        <a class="dropdown-item" href="{{ competitions_url }}"
+                            ><i class="bi bi-pencil-square"></i> Registration</a
+                        >
+                    </li>
+                    <li><h6 class="dropdown-header">Tournaments</h6></li>
                     <li>
                         <a class="dropdown-item" href="{{ tournaments_url }}"
                             ><i class="bi bi-house-fill"></i> Domestic</a
@@ -94,10 +101,8 @@
                 </ul>
             </li>
             <li class="nav-item">
-                <a
-                    class="nav-link {% if request.path == competitions_url %}active{% endif %}"
-                    href="{{ competitions_url }}"
-                    ><i class="bi bi-trophy-fill"></i> Competitions</a
+                <a class="nav-link {% if "/voting/" in request.path %}active{% endif %}" href="{{ voting_url }}"
+                    ><i class="bi bi-check2-square"></i> Voting</a
                 >
             </li>
             <li class="nav-item">

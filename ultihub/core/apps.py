@@ -24,6 +24,7 @@ class CoreConfig(AppConfig):
         from members.models import CoachLicence, Member, Transfer
         from tournaments.models import MemberAtTournament, TeamAtTournament, Tournament
         from users.models import Agent, AgentAtClub
+        from voting.models import Assembly, Attendance, Ballot, ClubVotes, Voting
 
         import core.tasks  # noqa: F401
         from core.models import AppSettings
@@ -49,5 +50,10 @@ class CoreConfig(AppConfig):
             Tournament,
             Agent,
             AgentAtClub,
+            Assembly,
+            Attendance,
+            Ballot,
+            ClubVotes,
+            Voting,
         ]:
             auditlog.register(model, exclude_fields=["created_at", "updated_at"])

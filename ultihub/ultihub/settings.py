@@ -80,6 +80,7 @@ INSTALLED_APPS = [
     "members.apps.MembersConfig",
     "tournaments.apps.TournamentsConfig",
     "users.apps.UsersConfig",
+    "voting.apps.VotingConfig",
     # 3rd party
     "solo",
     "allauth",

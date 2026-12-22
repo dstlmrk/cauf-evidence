@@ -36,6 +36,7 @@ Below is a high-level overview of the project's components:
 - **Members**: Manage member information, coach licenses, and transfers.
 - **Tournaments**: Manage tournaments, and teams and members (rosters) at tournaments.
 - **Users**: Manage agents in the app.
+- **Voting**: Manage general assemblies, attendance and votes of clubs.
 
 ### Production
 

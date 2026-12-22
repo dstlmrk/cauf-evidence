@@ -1,0 +1,7 @@
+{% if state == 1 %}
+    <span class="badge badge-soft-secondary">Prepared</span>
+{% elif state == 2 %}
+    <span class="badge badge-soft-success">Open</span>
+{% else %}
+    <span class="badge badge-soft-secondary"><i class="bi bi-lock-fill me-1"></i>Closed</span>
+{% endif %}

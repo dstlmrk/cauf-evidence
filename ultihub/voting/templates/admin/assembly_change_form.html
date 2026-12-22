@@ -1,0 +1,39 @@
+{% extends "admin/change_form.html" %}
+
+{% block form_top %}
+    {{ block.super }}
+    {% if original and has_change_permission %}
+        {# The first submit button handles Enter in any field, which must never open or close a voting #}
+        <input
+            type="submit"
+            name="_continue"
+            tabindex="-1"
+            aria-hidden="true"
+            style="position: absolute; left: -9999px"
+        />
+        <div class="submit-row" style="flex-wrap: wrap; margin-top: 0">
+            {% if original.is_open %}
+                {% for voting in original.votings.all %}
+                    {% if not voting.is_closed %}
+                        <button
+                            type="submit"
+                            class="button"
+                            style="padding: 10px 15px; {% if voting.is_open %}background-color: #ba2121{% endif %}"
+                            name="{% if voting.is_open %}_close-voting{% else %}_open-voting{% endif %}"
+                            value="{{ voting.pk }}"
+                        >
+                            {% if voting.is_open %}Close voting{% else %}Open voting{% endif %}: {{ voting.title }}
+                        </button>
+                    {% endif %}
+                {% endfor %}
+                <input type="submit" value="Close assembly" name="_close-assembly" style="background-color: #ba2121" />
+            {% else %}
+                <input
+                    type="submit"
+                    value="{% if original.is_closed %}Reopen{% else %}Open{% endif %} assembly"
+                    name="_open-assembly"
+                />
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}
