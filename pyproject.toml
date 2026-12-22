@@ -189,7 +189,8 @@ envfile = "secrets/.env.test"
 
 [tool.poe.tasks.audit]
 help = "Audit installed dependencies for known security vulnerabilities"
-cmd = "uv run --with pip-audit pip-audit"
+# Pillow ImageMath crash without a fixed release; ImageMath is not used here.
+cmd = "uv run --with pip-audit pip-audit --ignore-vuln GHSA-rr9w-vmjp-9cg9"
 
 [tool.poe.tasks.test]
 help = "Run unit tests with coverage (without checks)"
